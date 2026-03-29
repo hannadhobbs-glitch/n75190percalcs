@@ -1,0 +1,22 @@
+.edge-profile/
+
+*.backup.html
+
+# Local launcher and local-only helper
+takeoff-performance-live.cmd
+takeoff-performance-live.vbs
+takeoff-performance-server.ps1
+
+# Legacy calculator files
+takeoff-calculator*.html
+takeoff-performance.html
+
+# Reference and working-copy files
+Getting_Started_Guide*
+PA-28-181-Archer-II-POH*
+Project_Guide.pdf
+tools/
+
+# Unused chart crops
+figure-5-7-chart-crop.png
+figure-5-7-speeds-crop.png

@@ -1,0 +1,146 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Takeoff Performance</title>
+  <meta name="description" content="PA-28-181 takeoff performance calculator with flaps-up, 25 degree flaps, and ground roll charts plus live METAR support.">
+  <link rel="canonical" href="https://n75190percalcs.com/">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+    <section class="card">
+      <div class="hero">
+        <h1>Takeoff Performance</h1>
+        <p class="subhead">
+          Choose a performance chart tab below, then enter pressure altitude,
+          temperature, wind, and gross weight to estimate takeoff performance
+          from the selected chart.
+        </p>
+        <div class="tabs" role="tablist" aria-label="Takeoff Performance Tabs">
+          <button class="tab-button is-active" id="tabFlapsUp" type="button" role="tab" aria-selected="true" aria-controls="takeoffPanel">Flaps Up 50 ft</button>
+          <button class="tab-button" id="tabFlaps25" type="button" role="tab" aria-selected="false" aria-controls="takeoffPanel">25 Deg Flaps 50 ft</button>
+          <button class="tab-button" id="tabGroundRoll" type="button" role="tab" aria-selected="false" aria-controls="takeoffPanel">Ground Roll</button>
+        </div>
+      </div>
+
+      <div class="form-wrap" id="takeoffPanel" role="tabpanel">
+        <div class="grid">
+          <div>
+            <label for="pressureAltitude">Pressure altitude (ft)</label>
+            <input id="pressureAltitude" type="number" min="0" max="7000" step="100" value="2000">
+          </div>
+          <div>
+            <label for="temperatureSource">Outside air temperature source</label>
+            <select id="temperatureSource">
+              <option value="manual" selected>Manual input</option>
+              <option value="metar">Current METAR</option>
+            </select>
+          </div>
+          <div>
+            <label for="temperatureF">Outside air temperature (deg F)</label>
+            <input id="temperatureF" type="number" min="-40" max="80" step="1" value="70">
+          </div>
+          <div>
+            <label for="windSource">Wind source</label>
+            <select id="windSource">
+              <option value="manual" selected>Manual input</option>
+              <option value="metar">Current METAR</option>
+            </select>
+          </div>
+          <div class="field-hidden" id="metarIcaoGroup">
+            <label for="metarIcao">Airport ICAO (e.g. KACY)</label>
+            <input id="metarIcao" type="text" inputmode="latin" maxlength="4" placeholder="KACY" value="">
+          </div>
+          <div>
+            <label for="windKnots" id="windKnotsLabel">Wind (kt, 0-15)</label>
+            <input id="windKnots" type="number" min="0" max="15" step="1" value="15">
+          </div>
+          <div>
+            <label for="windType">Wind type</label>
+            <select id="windType">
+              <option value="headwind" selected>Headwind</option>
+              <option value="tailwind">Tailwind</option>
+              <option value="calm">Calm</option>
+            </select>
+          </div>
+          <div class="field-hidden" id="runwayHeadingGroup">
+            <label for="runwayHeading">Runway heading (deg magnetic)</label>
+            <input id="runwayHeading" type="number" min="1" max="360" step="1" value="360">
+          </div>
+          <div>
+            <label for="grossWeight">Gross weight (lb)</label>
+            <input id="grossWeight" type="number" min="2050" max="2550" step="10" value="2400">
+          </div>
+          <div class="field-hidden" id="metarActionGroup">
+            <label for="metarFetchButton">Current METAR lookup</label>
+            <button class="action-button" id="metarFetchButton" type="button">Use current METAR</button>
+          </div>
+        </div>
+        <p class="status-note" id="temperatureStatus">Manual temperature entry active.</p>
+
+        <div class="chart" id="chartTrigger" role="button" tabindex="0" aria-label="Open enlarged takeoff performance chart">
+          <img id="chartImage" src="" alt="">
+          <div class="caption" id="chartCaption"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="results-wrap">
+        <div class="result-band">
+          <div class="eyebrow" id="performanceOutputLabel">Estimated Distance</div>
+          <div class="big-number" id="distanceOutput">1,900 ft</div>
+          <div class="range" id="rangeOutput">Suggested reading range: 1,800 to 2,000 ft</div>
+        </div>
+
+        <div class="details">
+          <div class="detail-row">
+            <span>Temperature used</span>
+            <span id="temperatureInputOutput">70 F (manual)</span>
+          </div>
+          <div class="detail-row">
+            <span>Density altitude</span>
+            <span id="densityAltitudeOutput">4,300 ft</span>
+          </div>
+          <div class="detail-row">
+            <span>Wind correction applied</span>
+            <span id="windCorrectionOutput">15 kt headwind (manual)</span>
+          </div>
+          <div class="detail-row">
+            <span>Gross weight input</span>
+            <span id="weightCorrectionOutput">2400 lb</span>
+          </div>
+          <div class="detail-row">
+            <span id="speedLabel">Takeoff airspeed</span>
+            <span id="takeoffSpeedOutput">59 mph IAS (51 kt IAS)</span>
+          </div>
+          <div class="detail-row" id="secondarySpeedRow">
+            <span id="secondarySpeedLabel">Airspeed at 50 ft</span>
+            <span id="fiftyFootSpeedOutput">65 mph IAS (56 kt IAS)</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-overlay" id="chartModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle">Digital Chart</h2>
+          <p id="modalDescription">Enlarged performance chart view for easier reading.</p>
+        </div>
+        <button class="modal-close" id="closeModalButton" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-image">
+          <img id="modalChartImage" src="" alt="">
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
